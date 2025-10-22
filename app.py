@@ -1,6 +1,5 @@
 import os
 import requests
-import time
 from flask import Flask, request, jsonify, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
@@ -8,7 +7,7 @@ from datetime import datetime, timedelta
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from flask_bcrypt import Bcrypt
 from sqlalchemy.orm import joinedload
-from flask_socketio import SocketIO, emit
+from flask_socketio import SocketIO
 from flask_marshmallow import Marshmallow
 from marshmallow import fields, ValidationError
 from functools import wraps
@@ -29,6 +28,7 @@ login_manager = LoginManager(app)
 login_manager.login_view = 'serve_root'
 
 # --- MODELOS DO BANCO DE DADOS ---
+# (Todos os seus modelos User, Configuracao, CentroDistribuicao, etc. permanecem aqui, sem alterações)
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(150), unique=True, nullable=False)
@@ -93,6 +93,7 @@ class Carga(db.Model):
     origem_id = db.Column(db.Integer, db.ForeignKey('centro_distribuicao.id'), nullable=False)
     destino_id = db.Column(db.Integer, db.ForeignKey('centro_distribuicao.id'), nullable=False)
     status = db.Column(db.String(30), nullable=False, default='Pendente')
+    prazo_entrega = db.Column(db.DateTime, nullable=True)
     origem = db.relationship('CentroDistribuicao', foreign_keys=[origem_id])
     destino = db.relationship('CentroDistribuicao', foreign_keys=[destino_id])
     produtos = db.relationship('CargaProduto', backref='carga', cascade="all, delete-orphan")
@@ -109,6 +110,7 @@ class Rota(db.Model):
     motorista_nome = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(50), nullable=False)
     data_criacao = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    data_entrega = db.Column(db.DateTime, nullable=True)
     veiculo_id = db.Column(db.Integer, db.ForeignKey('veiculo.id'), nullable=False)
     veiculo = db.relationship('Veiculo')
     motorista_user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -124,7 +126,7 @@ class Alerta(db.Model):
     resolvido = db.Column(db.Boolean, default=False)
     entidade_id = db.Column(db.Integer)
 
-# --- SCHEMAS DE VALIDAÇÃO ---
+# --- SCHEMAS ---
 class UserSchema(ma.SQLAlchemyAutoSchema):
     class Meta: model = User; exclude = ('password_hash',)
 class CentroDistribuicaoSchema(ma.SQLAlchemyAutoSchema):
@@ -150,6 +152,7 @@ class CargaSchema(ma.SQLAlchemyAutoSchema):
     destino = fields.Nested(CentroDistribuicaoSchema, dump_only=True)
     produtos = fields.Nested(CargaProdutoSchema, many=True)
     rota = fields.Nested(RotaSimpleSchema, dump_only=True)
+    prazo_entrega = fields.DateTime(format='%Y-%m-%d')
 class RotaSchema(ma.SQLAlchemyAutoSchema):
     class Meta: model = Rota; include_fk = True
     veiculo = fields.Nested(VeiculoSchema, dump_only=True)
@@ -157,7 +160,7 @@ class RotaSchema(ma.SQLAlchemyAutoSchema):
     motorista = fields.Nested(UserSchema, dump_only=True)
 class AlertaSchema(ma.SQLAlchemyAutoSchema):
     class Meta: model = Alerta
-# Instâncias dos Schemas
+
 user_schema = UserSchema(); users_schema = UserSchema(many=True)
 produto_schema = ProdutoSchema(); produtos_schema = ProdutoSchema(many=True)
 carga_schema = CargaSchema(); cargas_schema = CargaSchema(many=True)
@@ -181,7 +184,7 @@ def role_required(role_name):
         return decorated_function
     return decorator
 
-# --- ROTAS DE AUTENTICAÇÃO E PERFIL ---
+# --- ROTAS DE AUTENTICAÇÃO ---
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
@@ -202,6 +205,7 @@ def check_auth():
     role = current_user.role if current_user.is_authenticated else None
     return jsonify({"is_authenticated": current_user.is_authenticated, "role": role})
 
+# --- ROTAS DE API ---
 @app.route('/api/users', methods=['GET'])
 @login_required
 @role_required('admin')
@@ -209,7 +213,7 @@ def get_users():
     users = User.query.all()
     return jsonify(users_schema.dump(users))
 
-# --- ROTAS DE API: ESTOQUE (CORRIGIDAS) ---
+# ... (outras rotas como /api/estoque, /api/cargas, etc., permanecem aqui)
 @app.route('/api/estoque', methods=['GET', 'POST'])
 @login_required
 @role_required('admin')
@@ -297,7 +301,57 @@ def gerenciar_cargas():
         cargas = Carga.query.options(joinedload(Carga.origem), joinedload(Carga.destino)).order_by(Carga.data_criacao.desc()).all()
         return jsonify(cargas_schema.dump(cargas))
 
-# --- ROTAS DE API: ROTAS ---
+# --- ROTA DE OTIMIZAÇÃO DE ROTA (NOVA) ---
+@app.route('/api/rotas/otimizar', methods=['POST'])
+@login_required
+def otimizar_rota():
+    data = request.get_json()
+    origem_id = data.get('origem_id')
+    destino_id = data.get('destino_id')
+
+    if not origem_id or not destino_id:
+        return jsonify({"message": "ID de origem e destino são obrigatórios."}), 400
+
+    origem = db.session.get(CentroDistribuicao, origem_id)
+    destino = db.session.get(CentroDistribuicao, destino_id)
+
+    if not origem or not destino:
+        return jsonify({"message": "Centro de distribuição não encontrado."}), 404
+
+    # Usando a API pública do OSRM
+    url = (
+        f"http://router.project-osrm.org/route/v1/driving/"
+        f"{origem.longitude},{origem.latitude};{destino.longitude},{destino.latitude}?overview=full&geometries=geojson"
+    )
+    
+    try:
+        api_response = requests.get(url, timeout=10)
+        api_response.raise_for_status()
+        route_data = api_response.json()
+
+        if route_data['code'] != 'Ok' or not route_data.get('routes'):
+            return jsonify({"message": "Não foi possível calcular a rota."}), 500
+
+        route = route_data['routes'][0]
+        # Simplificação de custo: Custo fixo por km
+        custo_km = 5.50 
+        custo_total = (route['distance'] / 1000) * custo_km
+
+        return jsonify({
+            "distancia_total": route['distance'] / 1000,  # em km
+            "duracao_total": route['duration'],  # em segundos
+            "custo_total": custo_total,
+            "segmentos": [{
+                "origem": origem.nome,
+                "destino": destino.nome,
+                "geometria": route['geometry']['coordinates']
+            }]
+        })
+
+    except requests.exceptions.RequestException as e:
+        return jsonify({"message": f"Erro ao contatar o serviço de rotas: {e}"}), 503
+
+
 @app.route('/api/rotas', methods=['GET', 'POST'])
 @login_required
 @role_required('admin')
@@ -379,24 +433,34 @@ def resolver_alerta(id):
     alerta.resolvido = True
     db.session.commit()
     return jsonify({"message": "Alerta resolvido."})
-
-# --- ROTAS DE API: RELATÓRIOS ---
+# --- ROTA DE RELATÓRIO (CORRIGIDA) ---
 @app.route('/api/relatorios/giro-estoque', methods=['GET'])
 @login_required
 @role_required('admin')
 def relatorio_giro_estoque():
     start_date_str = request.args.get('start_date')
     end_date_str = request.args.get('end_date')
+    
     query = db.session.query(
-        Produto.sku, Produto.nome,
-        db.func.sum(db.case((MovimentacaoEstoque.tipo == 'Saída por Transferência', MovimentacaoEstoque.quantidade_alterada), else_=0)).label('saidas'),
+        Produto.sku,
+        Produto.nome,
+        db.func.sum(db.case(
+            (MovimentacaoEstoque.tipo == 'Saída por Transferência', MovimentacaoEstoque.quantidade_alterada),
+            else_=0
+        )).label('saidas')
     ).join(MovimentacaoEstoque, MovimentacaoEstoque.produto_id == Produto.id, isouter=True).group_by(Produto.id)
+
     if start_date_str and end_date_str:
-        start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
-        end_date = datetime.strptime(end_date_str, '%Y-%m-%d') + timedelta(days=1)
-        query = query.filter(MovimentacaoEstoque.data_hora.between(start_date, end_date))
+        try:
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d') + timedelta(days=1)
+            query = query.filter(MovimentacaoEstoque.data_hora.between(start_date, end_date))
+        except ValueError:
+            return jsonify({"message": "Formato de data inválido. Use AAAA-MM-DD."}), 400
+
     resultado = query.all()
     return jsonify([{'sku': r.sku, 'nome': r.nome, 'saidas': abs(r.saidas or 0)} for r in resultado])
+
 
 # --- ROTAS ANTIGAS ---
 @app.route('/api/frota', methods=['GET', 'POST'])
@@ -498,6 +562,42 @@ def get_kpis():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+# --- ROTAS DE KPIS E FINANCEIRO (NOVAS) ---
+@app.route('/api/kpis/avancados', methods=['GET'])
+@login_required
+@role_required('admin')
+def get_kpis_avancados():
+    total_veiculos = Veiculo.query.count()
+    status_frota = db.session.query(Veiculo.status, db.func.count(Veiculo.id)).group_by(Veiculo.status).all()
+    rotas_concluidas = Rota.query.filter(
+        Rota.status == 'Entregue', 
+        Rota.data_entrega.isnot(None), 
+        Rota.carga.has(Carga.prazo_entrega.isnot(None))
+    ).all()
+    
+    total_entregas_com_prazo = len(rotas_concluidas)
+    entregas_no_prazo = sum(1 for r in rotas_concluidas if r.data_entrega.date() <= r.carga.prazo_entrega.date())
+    
+    otif = (entregas_no_prazo / total_entregas_com_prazo * 100) if total_entregas_com_prazo > 0 else 0
+    
+    return jsonify({
+        'ocupacao_frota': dict(status_frota), 
+        'total_veiculos': total_veiculos,
+        'otif': {'percentual': round(otif, 2), 'no_prazo': entregas_no_prazo, 'total': total_entregas_com_prazo}
+    })
+
+@app.route('/api/relatorios/financeiro', methods=['GET'])
+@login_required
+@role_required('admin')
+def get_relatorio_financeiro():
+    custos_manutencao = db.session.query(db.func.sum(Manutencao.custo)).scalar() or 0
+    return jsonify({
+        'custo_total_manutencao': round(custos_manutencao, 2),
+        'custo_total_frete_estimado': 0, # Placeholder
+        'custo_operacional_total': round(custos_manutencao, 2) # Simplificado
+    })
+
 # --- SERVINDO ARQUIVOS ---
 @app.route('/')
 def serve_root():
@@ -505,10 +605,21 @@ def serve_root():
 
 @app.route('/<path:filename>')
 def serve_html_pages(filename):
+    # Rota para servir o arquivo de tradução do DataTables
+    if filename == 'json/pt-BR.json':
+        return send_from_directory('json', 'pt-BR.json')
+
     if filename.endswith('.html') and filename not in ['login.html', 'motorista.html']:
         if not current_user.is_authenticated or current_user.role != 'admin':
             return send_from_directory('.', 'login.html')
     if filename == 'motorista.html':
         if not current_user.is_authenticated or current_user.role != 'motorista':
             return send_from_directory('.', 'login.html')
+            
+    # Servir outros arquivos estáticos (CSS, JS, etc.)
     return send_from_directory('.', filename)
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+    socketio.run(app, debug=True)

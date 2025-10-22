@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { data: 'data_criacao', render: data => new Date(data).toLocaleDateString('pt-BR') },
             { data: null, orderable: false, defaultContent: '' }
         ],
-        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' },
+        language: { url: '/json/pt-BR.json' }, // <-- CORREÇÃO APLICADA AQUI
         order: [[4, 'desc']]
     });
 
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('produto-select').innerHTML = ''; // Limpa os produtos
         modal.style.display = 'flex';
     });
-    
+
     cancelBtn.addEventListener('click', () => {
         modal.style.display = 'none';
     });
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const response = await fetch(`${API_URL}/estoque`);
             const todosProdutos = await response.json();
-            
+
             produtosDisponiveis = todosProdutos.filter(p => p.cd_id == cdId && p.quantidade > 0);
             produtoSelect.innerHTML = '<option value="">Selecione um produto...</option>';
             produtosDisponiveis.forEach(p => {

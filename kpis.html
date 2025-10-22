@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPIs Avançados | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Estilos adicionais para o gauge de OTIF */
+        .kpi-gauge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .kpi-gauge-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .kpi-gauge-details {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar"></aside>
+    <main class="main-content">
+        <header class="header">
+            <h1>KPIs de Performance</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>Ocupação da Frota</h2>
+                <canvas id="ocupacaoFrotaChart"></canvas>
+            </div>
+            <div class="card">
+                <h2>On-Time In-Full (OTIF)</h2>
+                <div class="kpi-gauge-container">
+                    <div id="otif-value" class="kpi-gauge-value">0%</div>
+                    <div id="otif-details" class="kpi-gauge-details">Calculando...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/kpis.js"></script>
+</body>
+</html>
