@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frota | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Gestão de Frota</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <div class="page-header">
+                <h2>Veículos Cadastrados</h2>
+                <div class="filters">
+                    <input type="text" placeholder="Buscar por placa ou modelo...">
+                    <button id="add-vehicle-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Veículo</button>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <table id="data-table-frota" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th>Modelo</th>
+                            <th>Ano</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="add-vehicle-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <h2>Adicionar Novo Veículo</h2>
+            <form id="add-vehicle-form">
+                <div class="form-group">
+                    <label for="placa-input">Placa</label>
+                    <input type="text" id="placa-input" placeholder="ABC-1234" required>
+                </div>
+                <div class="form-group">
+                    <label for="modelo-input">Modelo</label>
+                    <input type="text" id="modelo-input" placeholder="Ex: Scania R450" required>
+                </div>
+                <div class="form-group">
+                    <label for="ano-input">Ano</label>
+                    <input type="number" id="ano-input" placeholder="2023" required>
+                </div>
+                <div class="form-group">
+                    <label for="tipo-select">Tipo de Veículo</label>
+                    <select id="tipo-select" required>
+                        <option value="">Selecione...</option>
+                        <option value="Pequeno">Pequeno (VUC)</option>
+                        <option value="Médio">Médio (Toco)</option>
+                        <option value="Grande">Grande (Truck/Carreta)</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Salvar Veículo</button>
+                    <button type="button" id="cancel-vehicle-modal-btn" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/main.js"></script>
+    <script src="js/frota.js"></script>
+</body>
+</html>

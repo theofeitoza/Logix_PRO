@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análises | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Análises e Relatórios</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+        
+        <div class="page-header">
+            <h2>Indicadores de Performance (Últimos 90 dias)</h2>
+            <div class="filters">
+                <button class="btn-primary"><i class="fa-solid fa-download"></i> Exportar PDF</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>Pedidos por Status</h2>
+                <canvas id="pedidosStatusChart"></canvas>
+            </div>
+            <div class="card">
+                <h2>Produtos por Centro de Distribuição</h2>
+                <canvas id="produtosPorCDChart"></canvas>
+            </div>
+            <div class="card">
+                <h2>Volume de Pedidos (Últimos 30 dias)</h2>
+                <canvas id="pedidos30DiasChart"></canvas>
+            </div>
+            <div class="card">
+                <h2>Itens com Baixo Estoque</h2>
+                <canvas id="baixoEstoqueChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/analises.js"></script>
+</body>
+</html>

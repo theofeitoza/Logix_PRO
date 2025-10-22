@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargas | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Gestão de Cargas e Manifestos</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <div class="page-header">
+                <h2>Cargas Criadas</h2>
+                <button id="add-carga-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Nova Carga</button>
+            </div>
+            <table id="data-table-cargas" class="display" style="width:100%">
+                <thead><tr><th>ID</th><th>Origem</th><th>Destino</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="add-carga-modal" class="modal-backdrop">
+        <div class="modal-content" style="max-width: 800px;">
+            <h2>Criar Nova Carga</h2>
+            <form id="add-carga-form">
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="origem-cd-select">CD de Origem</label>
+                        <select id="origem-cd-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="destino-cd-select">CD de Destino</label>
+                        <select id="destino-cd-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prazo-entrega-input">Prazo de Entrega</label>
+                        <input type="date" id="prazo-entrega-input" required>
+                    </div>
+                </div>
+                <hr style="border-color: var(--border-color); margin: 15px 0;">
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="produto-select">Produto Disponível na Origem</label>
+                        <select id="produto-select"></select>
+                    </div>
+                     <div class="form-group">
+                        <label for="produto-qty-input">Quantidade</label>
+                        <input type="number" id="produto-qty-input" min="1" value="1">
+                    </div>
+                </div>
+                <button type="button" id="add-produto-to-carga" class="btn-secondary" style="margin-bottom: 15px;">Adicionar Produto à Carga</button>
+                
+                <h3>Itens na Carga</h3>
+                <table class="data-table">
+                    <thead><tr><th>SKU</th><th>Produto</th><th>Qtd</th><th>Ação</th></tr></thead>
+                    <tbody id="carga-items-tbody"></tbody>
+                </table>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Salvar Carga</button>
+                    <button type="button" id="cancel-carga-modal-btn" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/cargas.js"></script>
+</body>
+</html>

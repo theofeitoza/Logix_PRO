@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Motorista | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: block; }
+        .motorista-container { max-width: 800px; margin: 0 auto; padding: 15px; }
+        .motorista-container header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px;}
+        .motorista-container h1 { font-size: 1.5rem; }
+        .rota-card-motorista { background-color: var(--bg-light); padding: 20px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); }
+        .rota-card-motorista h2 { font-size: 1.2rem; margin-bottom: 10px; }
+        .rota-card-motorista p { margin-bottom: 5px; color: var(--text-secondary); }
+        .rota-card-motorista strong { color: var(--text-primary); }
+    </style>
+</head>
+<body>
+    <div class="motorista-container">
+        <header>
+            <h1><i class="fa-solid fa-truck-fast"></i> Minhas Entregas</h1>
+            <a href="#" id="logout-btn" class="btn-secondary"><i class="fa-solid fa-right-from-bracket"></i> Sair</a>
+        </header>
+        <main id="rotas-container">
+            <p>Carregando entregas...</p>
+        </main>
+    </div>
+
+    <script src="js/motorista.js"></script>
+</body>
+</html>

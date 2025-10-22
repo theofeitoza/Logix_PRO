@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Controle de Estoque</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <div class="page-header">
+                <h2>Produtos em Estoque</h2>
+                <div class="filters">
+                    <input type="text" placeholder="Buscar por SKU ou nome...">
+                    <button id="add-product-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Produto</button>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <table id="data-table-estoque" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Produto</th>
+                            <th>Localização</th>
+                            <th>Qtd. Disponível</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="add-product-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <h2>Adicionar Novo Produto</h2>
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label for="sku-input">SKU (Código Único)</label>
+                    <input type="text" id="sku-input" placeholder="Ex: ELE-1234" required>
+                </div>
+                <div class="form-group">
+                    <label for="nome-input">Nome do Produto</label>
+                    <input type="text" id="nome-input" placeholder="Nome completo do produto" required>
+                </div>
+                <div class="form-group">
+                    <label for="quantidade-input">Quantidade Inicial</label>
+                    <input type="number" id="quantidade-input" placeholder="0" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="cd-select">Centro de Distribuição</label>
+                    <select id="cd-select" required>
+                        <option value="">Carregando CDs...</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Salvar Produto</button>
+                    <button type="button" id="cancel-modal-btn" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="js/main.js"></script>
+    <script src="js/estoque.js"></script>
+</body>
+</html>

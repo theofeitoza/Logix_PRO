@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Gestão de Pedidos e Entregas</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <div class="page-header">
+                <h2>Todas as Entregas</h2>
+                <div class="filters">
+                    <input type="text" placeholder="Buscar...">
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <table id="data-table-pedidos" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID da Rota</th>
+                            <th>Carga (Origem -> Destino)</th>
+                            <th>Motorista</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                            <th>Veículo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <div id="map-modal" class="modal-backdrop">
+        <div class="modal-content" id="map-modal-content">
+            <div class="page-header">
+                <h2 id="map-modal-title">Visualização da Rota</h2>
+                <button type="button" id="cancel-map-modal-btn" class="btn-secondary">&times;</button>
+            </div>
+            <div id="map-details-grid">
+                <div id="map-container"></div>
+                <div id="map-info-panel">
+                    <h3>Detalhes da Rota</h3>
+                    <p id="map-info-content">Calculando...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/pedidos.js"></script>
+</body>
+</html>

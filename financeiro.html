@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Financeiro | Logix PRO</title>
+    </head>
+<body>
+    <aside class="sidebar"></aside>
+    <main class="main-content">
+        <header class="header"><h1>Dashboard Financeiro</h1></header>
+        <div class="dashboard-grid">
+            <div class="card kpi-card">
+                <div class="icon red"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div class="text">
+                    <div class="value" id="custo-manutencao">R$ 0,00</div>
+                    <div class="label">Custo Total (Manutenções)</div>
+                </div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon yellow"><i class="fa-solid fa-gas-pump"></i></div>
+                <div class="text">
+                    <div class="value" id="custo-frete">R$ 0,00</div>
+                    <div class="label">Custo Estimado (Fretes)</div>
+                </div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon blue"><i class="fa-solid fa-dollar-sign"></i></div>
+                <div class="text">
+                    <div class="value" id="custo-total">R$ 0,00</div>
+                    <div class="label">Custo Operacional Total</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="js/main.js"></script>
+    <script src="js/financeiro.js"></script>
+</body>
+</html>

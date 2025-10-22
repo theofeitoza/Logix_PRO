@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Configurações</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="settings-grid">
+            <div class="card">
+                <h2>Parâmetros de Custo</h2>
+                <form id="cost-settings-form" class="settings-form">
+                    <div class="form-group">
+                        <label for="custo-grande">Custo/km Veículo Grande (R$)</label>
+                        <input type="number" id="custo-grande" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="custo-pequeno">Custo/km Veículo Pequeno (R$)</label>
+                        <input type="number" id="custo-pequeno" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Salvar Custos</button>
+                    <p id="save-feedback" class="feedback-message"></p>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2>Perfil do Usuário</h2>
+                <form class="settings-form">
+                    <div class="form-group">
+                        <label for="nome">Nome Completo</label>
+                        <input type="text" id="nome" value="Carlos Ferreira" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Usuário</label>
+                        <input type="email" id="email" value="admin" disabled>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-full" style="margin-top: 20px;">
+            <div class="page-header">
+                <h2>Gerenciar Centros Logísticos</h2>
+                <button id="add-cd-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Novo Centro</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Cidade</th>
+                        <th>Estado</th>
+                        <th>Tipo</th>
+                    </tr>
+                </thead>
+                <tbody id="cd-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="add-cd-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content">
+            <h2>Adicionar Novo Centro Logístico</h2>
+            <form id="add-cd-form">
+                <div class="form-group">
+                    <label for="cd-nome">Nome do Centro</label>
+                    <input type="text" id="cd-nome" placeholder="Ex: CD São Paulo" required>
+                </div>
+                <div class="form-group">
+                    <label for="cd-cidade">Cidade</label>
+                    <input type="text" id="cd-cidade" placeholder="Ex: Cajamar" required>
+                </div>
+                <div class="form-group">
+                    <label for="cd-estado">Estado (UF)</label>
+                    <input type="text" id="cd-estado" placeholder="Ex: SP" maxlength="2" required>
+                </div>
+                <div class="form-group">
+                    <label for="cd-tipo">Tipo</label>
+                    <select id="cd-tipo" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="CD">CD (Centro de Distribuição)</option>
+                        <option value="CRD">CRD (Centro de Redistribuição)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cd-lat">Latitude</label>
+                    <input type="number" step="any" id="cd-lat" placeholder="Ex: -23.3619" required>
+                </div>
+                <div class="form-group">
+                    <label for="cd-lon">Longitude</label>
+                    <input type="number" step="any" id="cd-lon" placeholder="Ex: -46.8792" required>
+                </div>
+                <div id="cd-modal-error" class="error-message" style="display: none;"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Salvar Centro</button>
+                    <button type="button" id="cancel-cd-modal-btn" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/configuracoes.js"></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Logística</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <style>
+        /* --- CSS Reset & Global Styles --- */
+        :root {
+            --bg-dark: #1a1c23;
+            --bg-light: #252830;
+            --border-color: #3b4049;
+            --text-primary: #ffffff;
+            --text-secondary: #a9b1c2;
+            --primary-color: #007bff;
+            --color-green: #28a745;
+            --color-yellow: #ffc107;
+            --color-red: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            display: flex;
+        }
+
+        /* --- Layout Principal --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-light);
+            padding: 20px;
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            margin-left: 240px; /* Same as sidebar width */
+            padding: 20px;
+        }
+
+        /* --- Barra Lateral (Sidebar) --- */
+        .sidebar .logo {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar .logo i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 15px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sidebar nav ul li a i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar nav ul li a.active,
+        .sidebar nav ul li a:hover {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        /* --- Conteúdo Principal --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .header .current-time {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        /* --- Grid do Dashboard --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-light);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- Cards de KPI --- */
+        .kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .kpi-card .icon {
+            font-size: 2.5rem;
+            padding: 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .kpi-card .icon.blue { background-color: rgba(0, 123, 255, 0.1); color: var(--primary-color); }
+        .kpi-card .icon.green { background-color: rgba(40, 167, 69, 0.1); color: var(--color-green); }
+        .kpi-card .icon.yellow { background-color: rgba(255, 193, 7, 0.1); color: var(--color-yellow); }
+        .kpi-card .icon.red { background-color: rgba(220, 53, 69, 0.1); color: var(--color-red); }
+
+        .kpi-card .text .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .kpi-card .text .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- Outros Cards --- */
+        .card-full {
+            grid-column: 1 / -1; /* Ocupa a largura total */
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* --- Tabela de Alertas --- */
+        .alerts-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .alerts-table th, .alerts-table td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .alerts-table td .status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status.critical { background-color: var(--color-red); color: white; }
+        .status.warning { background-color: var(--color-yellow); color: #333; }
+        .status.info { background-color: var(--primary-color); color: white; }
+
+        /* --- Placeholder do Mapa --- */
+        .map-placeholder {
+            height: 400px;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            background-image: url('https://www.mapbox.com/images/light-map.png'); /* Exemplo de fundo */
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-truck-fast"></i> Logix PRO
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="active"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fa-solid fa-box-open"></i> Pedidos</a></li>
+                <li><a href="#"><i class="fa-solid fa-truck"></i> Transporte</a></li>
+                <li><a href="#"><i class="fa-solid fa-warehouse"></i> Estoque</a></li>
+                <li><a href="#"><i class="fa-solid fa-chart-pie"></i> Análises</a></li>
+                <li><a href="#"><i class="fa-solid fa-gear"></i> Configurações</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Dashboard Operacional</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card kpi-card">
+                <div class="icon blue"><i class="fa-solid fa-box"></i></div>
+                <div class="text">
+                    <div class="value" id="kpi-pedidos">1,482</div>
+                    <div class="label">Pedidos Hoje</div>
+                </div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon green"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="text">
+                    <div class="value">98.7%</div>
+                    <div class="label">Entregas no Prazo (OTIF)</div>
+                </div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon yellow"><i class="fa-solid fa-dollar-sign"></i></div>
+                <div class="text">
+                    <div class="value">R$ 16,35</div>
+                    <div class="label">Custo Médio / Entrega</div>
+                </div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="text">
+                    <div class="value" id="kpi-alertas">3</div>
+                    <div class="label">Alertas Críticos</div>
+                </div>
+            </div>
+
+            <div class="card card-full">
+                <h2>Frota em Tempo Real</h2>
+                <div id="map-route" class="map-placeholder" style="height: 350px;"></div>
+                    <span><i class="fa-solid fa-map-location-dot"></i> Simulação do Mapa Interativo</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Pedidos por Hora</h2>
+                <canvas id="ordersChart"></canvas>
+            </div>
+
+            <div class="card alerts-table">
+                <h2>Alertas e Ações Requeridas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Descrição</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status critical">Crítico</span></td>
+                            <td>Pedido #4561-FULL atrasado</td>
+                            <td><a href="#">Ver</a></td>
+                        </tr>
+                        <tr>
+                            <td><span class="status warning">Atenção</span></td>
+                            <td>Veículo PLS-1234 com desvio de rota</td>
+                            <td><a href="#">Rastrear</a></td>
+                        </tr>
+                        <tr>
+                            <td><span class="status warning">Atenção</span></td>
+                            <td>Estoque baixo para SKU-0987 no CD-RJO</td>
+                            <td><a href="#">Analisar</a></td>
+                        </tr>
+                        <tr>
+                            <td><span class="status info">Info</span></td>
+                            <td>Manutenção preventiva para veículo ABC-9876</td>
+                            <td><a href="#">Agendar</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // --- 1. RENDERIZAR O GRÁFICO DE PEDIDOS ---
+            const ctx = document.getElementById('ordersChart').getContext('2d');
+            const ordersChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['8h', '9h', '10h', '11h', '12h', '13h', '14h', '15h'],
+                    datasets: [{
+                        label: 'Nº de Pedidos',
+                        data: [65, 59, 80, 81, 56, 55, 40, 92],
+                        backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#a9b1c2' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a9b1c2' }
+                        }
+                    }
+                }
+            });
+
+            // --- 2. ATUALIZAR O RELÓGIO EM TEMPO REAL ---
+            function updateTime() {
+                const timeElement = document.getElementById('current-time');
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                // Usando o fuso horário local detectado pelo navegador
+                timeElement.textContent = now.toLocaleDateString('pt-BR', options);
+            }
+            setInterval(updateTime, 1000);
+            updateTime(); // Chama uma vez para não esperar 1s
+
+            // --- 3. SIMULAR DADOS EM TEMPO REAL (KPI de Pedidos) ---
+            function simulateRealtimeData() {
+                const kpiPedidos = document.getElementById('kpi-pedidos');
+                let currentPedidos = parseInt(kpiPedidos.textContent.replace(',', ''));
+                
+                // Simula a chegada de 1 a 5 novos pedidos
+                currentPedidos += Math.floor(Math.random() * 5) + 1;
+
+                kpiPedidos.textContent = currentPedidos.toLocaleString('pt-BR');
+            }
+            setInterval(simulateRealtimeData, 3000); // Atualiza a cada 3 segundos
+
+        });
+    </script>
+</body>
+</html>

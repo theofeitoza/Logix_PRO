@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Dashboard Operacional</h1>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge" id="notification-count">0</span>
+                </div>
+                <div id="current-time" class="current-time"></div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card kpi-card">
+                <div class="icon blue"><i class="fa-solid fa-box"></i></div>
+                <div class="text"><div class="value" id="kpi-pedidos">0</div><div class="label">Pedidos (Últimos 30d)</div></div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon green"><i class="fa-solid fa-truck"></i></div>
+                <div class="text"><div class="value" id="kpi-rotas-ativas">0</div><div class="label">Rotas em Trânsito</div></div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon yellow"><i class="fa-solid fa-warehouse"></i></div>
+                <div class="text"><div class="value" id="kpi-alertas">0</div><div class="label">Alertas de Estoque Baixo</div></div>
+            </div>
+            <div class="card kpi-card">
+                <div class="icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="text"><div class="value" id="kpi-alertas-criticos">0</div><div class="label">Alertas Ativos</div></div>
+            </div>
+
+            <div class="card card-full">
+                <h2>Centros de Distribuição</h2>
+                <div id="map-dashboard" class="map-placeholder" style="height: 400px;"></div>
+            </div>
+
+            <div class="card">
+                <h2>Volume de Pedidos (Últimos 30 dias)</h2>
+                <canvas id="ordersChart"></canvas>
+            </div>
+
+            <div class="card alerts-table">
+                <h2>Alertas Ativos</h2>
+                <table class="data-table">
+                    <thead><tr><th>Tipo</th><th>Descrição</th><th>Ação</th></tr></thead>
+                    <tbody id="alertas-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

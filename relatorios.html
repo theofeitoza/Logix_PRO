@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litepicker/dist/css/litepicker.css"/>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Relatórios Gerenciais</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <h2>Relatório de Giro de Estoque</h2>
+            <div class="filters">
+                <input type="text" id="date-range-picker" placeholder="Selecione um período de datas" style="width: 300px;">
+                <button id="gerar-relatorio-giro" class="btn-primary"><i class="fa-solid fa-sync"></i> Gerar Relatório</button>
+            </div>
+            <div class="data-table-container" style="margin-top: 20px;">
+                <table id="table-relatorio-giro" class="display" style="width:100%">
+                    <thead><tr><th>SKU</th><th>Produto</th><th>Total de Saídas no Período</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/litepicker/dist/litepicker.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/relatorios.js"></script>
+</body>
+</html>

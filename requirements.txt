@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Cors
+Flask-Login
+Flask-Bcrypt
+requests
+Flask-SocketIO
+Flask-Marshmallow
+marshmallow-sqlalchemy
