@@ -10,8 +10,12 @@
 </head>
 <body>
     <aside class="sidebar"></aside>
+
     <main class="main-content">
-        <header class="header"><h1>Dashboard Financeiro</h1></header>
+        <header class="header">
+            <h1>Dashboard Financeiro</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
         <div class="dashboard-grid">
             <div class="card kpi-card">
                 <div class="icon red"><i class="fa-solid fa-screwdriver-wrench"></i></div>
@@ -24,7 +28,7 @@
                 <div class="icon yellow"><i class="fa-solid fa-gas-pump"></i></div>
                 <div class="text">
                     <div class="value" id="custo-frete">R$ 0,00</div>
-                    <div class="label">Custo Estimado (Fretes)</div>
+                    <div class="label">Custo Estimado (Fretes Concluídos)</div>
                 </div>
             </div>
             <div class="card kpi-card">
@@ -36,6 +40,12 @@
             </div>
         </div>
     </main>
+
+    <div id="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+    <div id="notification-container"></div>
+
     <script src="js/main.js"></script>
     <script src="js/financeiro.js"></script>
 </body>

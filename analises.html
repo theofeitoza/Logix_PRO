@@ -21,30 +21,44 @@
         
         <div class="page-header">
             <h2>Indicadores de Performance (Últimos 90 dias)</h2>
-            <div class="filters">
-                <button class="btn-primary"><i class="fa-solid fa-download"></i> Exportar PDF</button>
-            </div>
         </div>
 
         <div class="dashboard-grid">
             <div class="card">
                 <h2>Pedidos por Status</h2>
-                <canvas id="pedidosStatusChart"></canvas>
+                <div class="chart-loader">
+                    <div class="spinner"></div>
+                </div>
+                <canvas id="pedidosStatusChart" style="display: none;"></canvas>
             </div>
             <div class="card">
                 <h2>Produtos por Centro de Distribuição</h2>
-                <canvas id="produtosPorCDChart"></canvas>
+                <div class="chart-loader">
+                    <div class="spinner"></div>
+                </div>
+                <canvas id="produtosPorCDChart" style="display: none;"></canvas>
             </div>
             <div class="card">
                 <h2>Volume de Pedidos (Últimos 30 dias)</h2>
-                <canvas id="pedidos30DiasChart"></canvas>
+                <div class="chart-loader">
+                    <div class="spinner"></div>
+                </div>
+                <canvas id="pedidos30DiasChart" style="display: none;"></canvas>
             </div>
             <div class="card">
                 <h2>Itens com Baixo Estoque</h2>
-                <canvas id="baixoEstoqueChart"></canvas>
+                <div class="chart-loader">
+                    <div class="spinner"></div>
+                </div>
+                <canvas id="baixoEstoqueChart" style="display: none;"></canvas>
             </div>
         </div>
     </main>
+
+    <div id="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+    <div id="notification-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/main.js"></script>

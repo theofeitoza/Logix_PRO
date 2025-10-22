@@ -8,13 +8,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <style>
-        /* Estilos adicionais para o gauge de OTIF */
+        /* Estilos específicos para esta página para melhorar a visualização do gauge */
         .kpi-gauge-container {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             height: 100%;
+            min-height: 250px; /* Garante uma altura mínima */
         }
         .kpi-gauge-value {
             font-size: 3.5rem;
@@ -30,6 +31,7 @@
 </head>
 <body>
     <aside class="sidebar"></aside>
+
     <main class="main-content">
         <header class="header">
             <h1>KPIs de Performance</h1>
@@ -49,6 +51,12 @@
             </div>
         </div>
     </main>
+
+    <div id="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+    <div id="notification-container"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/main.js"></script>
     <script src="js/kpis.js"></script>

@@ -1,9 +1,23 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const API_URL = '/api'; // MELHORIA: URL relativa
+    const API_URL = '/api';
+
+    function showChart(chartId) {
+        const canvas = document.getElementById(chartId);
+        if (canvas) {
+            const loader = canvas.parentElement.querySelector('.chart-loader');
+            if (loader) {
+                loader.style.display = 'none';
+            }
+            canvas.style.display = 'block';
+        }
+    }
 
     async function fetchDataAndRenderCharts() {
         try {
             const response = await fetch(`${API_URL}/analises/kpis`);
+            if (!response.ok) {
+                throw new Error('Falha ao buscar dados da API.');
+            }
             const data = await response.json();
 
             renderPedidosStatusChart(data.pedidos_por_status);
@@ -13,6 +27,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
             console.error('Erro ao buscar dados para análises:', error);
+            document.querySelectorAll('.chart-loader').forEach(loader => {
+                loader.innerHTML = '<p style="color: var(--color-red); text-align: center;">Falha ao carregar dados.</p>';
+            });
         }
     }
 
@@ -24,17 +41,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: Object.keys(pedidosData),
                 datasets: [{
                     data: Object.values(pedidosData),
-                    backgroundColor: ['#28a745', '#007bff', '#ffc107'],
+                    backgroundColor: ['#28a745', '#007bff', '#ffc107', '#dc3545', '#17a2b8'],
                 }]
             },
             options: {
                 responsive: true,
                 plugins: {
                     legend: { position: 'top', labels: { color: '#ffffff'} },
-                    title: { display: true, text: 'Distribuição de Pedidos por Status', color: '#ffffff' }
                 }
             }
         });
+        showChart('pedidosStatusChart');
     }
 
     function renderProdutosPorCDChart(produtosData) {
@@ -44,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
             data: {
                 labels: Object.keys(produtosData),
                 datasets: [{
-                    label: 'Nº de Tipos de Produto',
+                    label: 'Nº de SKUs Únicos',
                     data: Object.values(produtosData),
                     backgroundColor: '#17a2b8',
                 }]
@@ -59,6 +76,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         });
+        showChart('produtosPorCDChart');
     }
 
     function renderPedidos30DiasChart(pedidosData) {
@@ -71,14 +89,21 @@ document.addEventListener('DOMContentLoaded', function () {
                     label: 'Pedidos por Dia',
                     data: Object.values(pedidosData),
                     borderColor: '#dc3545',
-                    tension: 0.1
+                    tension: 0.1,
+                    fill: true,
+                    backgroundColor: 'rgba(220, 53, 69, 0.1)'
                 }]
             },
              options: {
                 responsive: true,
                 plugins: { legend: { display: false } },
+                 scales: {
+                    y: { ticks: { color: '#a9b1c2' } },
+                    x: { ticks: { color: '#a9b1c2' } }
+                }
             }
         });
+        showChart('pedidos30DiasChart');
     }
 
     function renderBaixoEstoqueChart(estoqueData) {
@@ -97,10 +122,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 responsive: true,
                 plugins: {
                     legend: { display: false },
-                    title: { display: true, text: 'Top 5 Produtos com Baixo Estoque (<20)', color: '#ffffff'}
+                },
+                scales: {
+                    y: { ticks: { color: '#a9b1c2' } },
+                    x: { ticks: { color: '#a9b1c2' } }
                 }
             }
         });
+        showChart('baixoEstoqueChart');
     }
 
     fetchDataAndRenderCharts();

@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const API_URL = '/api';
     const rotasContainer = document.getElementById('rotas-container');
 
+    // Função de logout permanece a mesma
     document.getElementById('logout-btn').addEventListener('click', async (e) => {
         e.preventDefault();
         await fetch('/logout', { method: 'POST' });
@@ -41,32 +42,64 @@ document.addEventListener('DOMContentLoaded', function() {
             rotasContainer.appendChild(card);
         });
 
+        // MELHORIA: Usando SweetAlert para confirmação
         document.querySelectorAll('.concluir-btn').forEach(btn => {
-            btn.addEventListener('click', async e => {
+            btn.addEventListener('click', e => {
                 const rotaId = e.target.dataset.id;
-                if (confirm('Você confirma a conclusão desta entrega?')) {
-                    e.target.disabled = true;
-                    e.target.textContent = 'Processando...';
-                    await concluirRota(rotaId);
-                }
+                
+                Swal.fire({
+                    title: 'Confirmar Entrega',
+                    text: "Você confirma a conclusão desta entrega?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#007bff',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sim, confirmar!',
+                    cancelButtonText: 'Cancelar',
+                    background: '#252830',
+                    color: '#ffffff'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const targetButton = e.target;
+                        targetButton.disabled = true;
+                        targetButton.textContent = 'Processando...';
+                        concluirRota(rotaId, targetButton);
+                    }
+                });
             });
         });
     }
 
-    async function concluirRota(id) {
+    // MELHORIA: Usando showToast para feedback
+    async function concluirRota(id, buttonElement) {
         try {
             const response = await fetch(`${API_URL}/motorista/rotas/${id}/concluir`, { method: 'POST' });
             if (response.ok) {
+                // Como não temos a função showToast aqui, usamos alert por enquanto,
+                // mas o ideal seria ter um arquivo de utilitários JS compartilhado.
                 alert('Entrega concluída com sucesso!');
                 fetchRotas(); // Recarrega a lista
             } else {
-                throw new Error(await response.json().message);
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Falha ao concluir a rota.');
             }
         } catch (error) {
             alert(`Erro: ${error.message}`);
-            fetchRotas();
+            // Habilita o botão novamente em caso de erro
+            if (buttonElement) {
+                buttonElement.disabled = false;
+                buttonElement.textContent = 'Confirmar Entrega';
+            }
         }
     }
 
+    // Carrega as rotas ao iniciar a página
     fetchRotas();
+    
+    // Injeção do SweetAlert se não estiver presente
+    if (typeof Swal === 'undefined') {
+        let script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
+        document.head.appendChild(script);
+    }
 });

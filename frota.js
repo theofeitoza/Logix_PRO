@@ -2,34 +2,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const API_URL = '/api';
     const modal = document.getElementById('add-vehicle-modal');
     
+    // MELHORIA: DataTable com paginação via servidor (server-side)
     const table = $('#data-table-frota').DataTable({
-        ajax: { 
-            url: `${API_URL}/frota`, 
-            dataSrc: '',
-            error: () => showToast('Erro ao carregar dados da frota.', 'error')
+        "processing": true,
+        "serverSide": true,
+        "ajax": {
+            "url": `${API_URL}/frota`,
+            "type": "GET",
+            "error": function (xhr, error, thrown) {
+                showToast('Erro ao carregar dados da frota. Verifique a conexão com o servidor.', 'error');
+            }
         },
-        columns: [
-            { data: 'placa' },
-            { data: 'modelo' },
-            { data: 'ano' },
-            { data: 'tipo' },
-            { data: 'status' },
+        "columns": [
+            { "data": "placa" },
+            { "data": "modelo" },
+            { "data": "ano" },
+            { "data": "tipo" },
+            { "data": "status" },
             {
-                data: null, orderable: false,
-                render: (data, type, row) => `
+                "data": null, 
+                "orderable": false,
+                "render": (data, type, row) => `
                     <button class="btn-secondary history-btn" data-id="${row.id}" title="Ver/Adicionar Manutenções"><i class="fa-solid fa-wrench"></i></button>
                 `
             }
         ],
-        language: { url: '/json/pt-BR.json' }, // CORREÇÃO: Aponta para o arquivo local
-        searching: true, 
-        lengthChange: false, 
-        pageLength: 10
+        "language": { "url": "/json/pt-BR.json" },
+        "searching": true, 
+        "lengthChange": false, 
+        "pageLength": 10
     });
 
-    // ... o restante do arquivo permanece o mesmo
-    
-    document.querySelector('.filters input').addEventListener('keyup', (e) => table.search(e.target.value).draw());
+    // A busca agora é tratada pelo servidor, mas mantemos o listener para redesenhar a tabela
+    document.querySelector('.filters input').addEventListener('keyup', function () {
+        table.search(this.value).draw();
+    });
+
     document.getElementById('add-vehicle-btn').addEventListener('click', () => modal.style.display = 'flex');
     document.getElementById('cancel-vehicle-modal-btn').addEventListener('click', () => modal.style.display = 'none');
     window.addEventListener('click', (e) => {
@@ -40,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         showLoading();
         const newVehicle = {
-            placa: document.getElementById('placa-input').value,
+            placa: document.getElementById('placa-input').value.toUpperCase(),
             modelo: document.getElementById('modelo-input').value,
             ano: parseInt(document.getElementById('ano-input').value),
             tipo: document.getElementById('tipo-select').value
@@ -56,9 +64,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 modal.style.display = 'none';
                 e.target.reset();
                 showToast('Veículo adicionado com sucesso!', 'success');
-                table.ajax.reload();
+                table.ajax.reload(); // Recarrega os dados da tabela
             } else {
-                showToast(`Erro: ${result.message}`, 'error');
+                showToast(`Erro: ${result.message || 'Verifique os dados.'}`, 'error');
             }
         } catch (error) {
             showToast('Erro de conexão ao adicionar veículo.', 'error');
@@ -78,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div style="text-align: left;">
                     <button id="add-maintenance-btn" class="swal2-confirm swal2-styled" style="display: inline-block; margin-bottom: 15px;">Adicionar Nova Manutenção</button>
                     <table class="swal-table" style="width: 100%; border-collapse: collapse;">
-                        <thead><tr><th>Data</th><th>Descrição</th><th>Custo</th></tr></thead>
+                        <thead><tr><th>Data</th><th>Descrição</th><th>Custo (R$)</th></tr></thead>
                         <tbody>`;
             
             if (manutencoes.length > 0) {
@@ -86,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     historyHtml += `<tr>
                         <td>${new Date(m.data).toLocaleDateString('pt-BR')}</td>
                         <td>${m.descricao}</td>
-                        <td>R$ ${m.custo.toFixed(2)}</td>
+                        <td>${m.custo.toFixed(2)}</td>
                     </tr>`;
                 });
             } else {
@@ -104,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 background: '#252830', color: '#ffffff',
                 didOpen: () => {
                     document.getElementById('add-maintenance-btn').addEventListener('click', () => {
-                        showAddMaintenanceModal(vehicleId);
+                        showAddMaintenanceModal(vehicleId, table);
                     });
                 }
             });
@@ -115,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    function showAddMaintenanceModal(vehicleId) {
+    function showAddMaintenanceModal(vehicleId, dataTable) {
         Swal.fire({
             title: 'Adicionar Nova Manutenção',
             html: `
@@ -147,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
                      if (response.ok) {
                         showToast('Manutenção registrada com sucesso!', 'success');
                         Swal.close();
+                        // Não precisa recarregar a tabela inteira, apenas fecha o modal.
                     } else {
                         throw new Error('Falha ao salvar');
                     }

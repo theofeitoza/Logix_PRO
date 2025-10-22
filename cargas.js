@@ -14,9 +14,21 @@ document.addEventListener('DOMContentLoaded', function () {
             { data: 'destino.nome' },
             { data: 'status' },
             { data: 'data_criacao', render: data => new Date(data).toLocaleDateString('pt-BR') },
-            { data: null, orderable: false, defaultContent: '' }
+            { 
+                data: 'documentos',
+                orderable: false,
+                render: function(data) {
+                    if (data && data.length > 0) {
+                        return data.map(doc => 
+                            `<a href="/uploads/${doc.filepath}" target="_blank" title="${doc.filename}"><i class="fa-solid fa-file-arrow-down"></i></a>`
+                        ).join(' ');
+                    }
+                    return 'Nenhum';
+                }
+            },
+            { data: null, orderable: false, defaultContent: '' } // Ações, se houver
         ],
-        language: { url: '/json/pt-BR.json' }, // <-- CORREÇÃO APLICADA AQUI
+        language: { url: '/json/pt-BR.json' },
         order: [[4, 'desc']]
     });
 
@@ -25,10 +37,10 @@ document.addEventListener('DOMContentLoaded', function () {
         itensCarga = [];
         renderCargaItems();
         populateCDSelects();
-        document.getElementById('produto-select').innerHTML = ''; // Limpa os produtos
+        document.getElementById('produto-select').innerHTML = '';
         modal.style.display = 'flex';
     });
-
+    
     cancelBtn.addEventListener('click', () => {
         modal.style.display = 'none';
     });
@@ -37,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     async function populateCDSelects() {
+        // ... (código existente sem alteração)
         const origemSelect = document.getElementById('origem-cd-select');
         const destinoSelect = document.getElementById('destino-cd-select');
         try {
@@ -52,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.getElementById('origem-cd-select').addEventListener('change', async function() {
+        // ... (código existente sem alteração)
         const cdId = this.value;
         const produtoSelect = document.getElementById('produto-select');
         produtoSelect.innerHTML = '<option value="">Carregando produtos...</option>';
@@ -63,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const response = await fetch(`${API_URL}/estoque`);
             const todosProdutos = await response.json();
-
+            
             produtosDisponiveis = todosProdutos.filter(p => p.cd_id == cdId && p.quantidade > 0);
             produtoSelect.innerHTML = '<option value="">Selecione um produto...</option>';
             produtosDisponiveis.forEach(p => {
@@ -73,6 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.getElementById('add-produto-to-carga').addEventListener('click', () => {
+        // ... (código existente sem alteração)
         const produtoId = document.getElementById('produto-select').value;
         const quantidade = parseInt(document.getElementById('produto-qty-input').value);
         const produtoSelecionado = produtosDisponiveis.find(p => p.id == produtoId);
@@ -93,6 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function renderCargaItems() {
+        // ... (código existente sem alteração)
         const tbody = document.getElementById('carga-items-tbody');
         tbody.innerHTML = '';
         itensCarga.forEach((item, index) => {
@@ -113,16 +129,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // MELHORIA: Lógica de submit para lidar com upload de arquivo
     addCargaForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         const cargaData = {
             origem_id: document.getElementById('origem-cd-select').value,
             destino_id: document.getElementById('destino-cd-select').value,
+            prazo_entrega: document.getElementById('prazo-entrega-input').value,
             produtos: itensCarga.map(item => ({ produto_id: item.produto_id, quantidade: item.quantidade }))
         };
 
-        if (!cargaData.origem_id || !cargaData.destino_id) {
-            showToast("Selecione a origem e o destino.", 'error'); return;
+        if (!cargaData.origem_id || !cargaData.destino_id || !cargaData.prazo_entrega) {
+            showToast("Preencha origem, destino e prazo de entrega.", 'error'); return;
         }
         if (cargaData.origem_id === cargaData.destino_id) {
             showToast("Origem e destino não podem ser iguais.", 'error'); return;
@@ -133,21 +151,46 @@ document.addEventListener('DOMContentLoaded', function () {
 
         showLoading();
         try {
+            // Passo 1: Criar a carga com os dados JSON
             const response = await fetch(`${API_URL}/cargas`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(cargaData)
             });
             const result = await response.json();
-            if (response.ok) {
-                showToast('Carga criada com sucesso!', 'success');
-                modal.style.display = 'none';
-                table.ajax.reload();
-            } else {
-                showToast(`Erro: ${result.message}`, 'error');
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Erro ao criar a carga.');
             }
+            
+            showToast('Carga criada com sucesso!', 'success');
+
+            // Passo 2: Se houver um arquivo, fazer o upload associado à carga criada
+            const fileInput = document.getElementById('documento-input');
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                formData.append('carga_id', result.id); // Associa o arquivo à nova carga
+
+                const uploadResponse = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                    // Headers não são definidos, o navegador faz isso para multipart/form-data
+                });
+
+                if (uploadResponse.ok) {
+                    showToast('Documento anexado com sucesso!', 'info');
+                } else {
+                    const uploadError = await uploadResponse.json();
+                    throw new Error(uploadError.message || 'Falha ao anexar o documento.');
+                }
+            }
+            
+            modal.style.display = 'none';
+            table.ajax.reload();
+
         } catch (error) {
-            showToast('Erro de conexão ao criar carga.', 'error');
+            showToast(`Erro: ${error.message}`, 'error');
         } finally {
             hideLoading();
         }
