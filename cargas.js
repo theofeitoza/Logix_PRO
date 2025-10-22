@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     return 'Nenhum';
                 }
             },
-            { data: null, orderable: false, defaultContent: '' } // Ações, se houver
+            { data: null, orderable: false, defaultContent: '' }
         ],
         language: { url: '/json/pt-BR.json' },
         order: [[4, 'desc']]
@@ -49,7 +49,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     async function populateCDSelects() {
-        // ... (código existente sem alteração)
         const origemSelect = document.getElementById('origem-cd-select');
         const destinoSelect = document.getElementById('destino-cd-select');
         try {
@@ -65,7 +64,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.getElementById('origem-cd-select').addEventListener('change', async function() {
-        // ... (código existente sem alteração)
         const cdId = this.value;
         const produtoSelect = document.getElementById('produto-select');
         produtoSelect.innerHTML = '<option value="">Carregando produtos...</option>';
@@ -78,16 +76,24 @@ document.addEventListener('DOMContentLoaded', function () {
             const response = await fetch(`${API_URL}/estoque`);
             const todosProdutos = await response.json();
             
-            produtosDisponiveis = todosProdutos.filter(p => p.cd_id == cdId && p.quantidade > 0);
+            // CORREÇÃO APLICADA AQUI: Filtrar por p.centro.id em vez de p.cd_id
+            produtosDisponiveis = todosProdutos.filter(p => p.centro && p.centro.id == cdId && p.quantidade > 0);
+            
             produtoSelect.innerHTML = '<option value="">Selecione um produto...</option>';
-            produtosDisponiveis.forEach(p => {
-                produtoSelect.innerHTML += `<option value="${p.id}">${p.sku} - ${p.nome} (Disp: ${p.quantidade})</option>`;
-            });
-        } catch (error) { console.error('Erro ao carregar produtos:', error); }
+            if (produtosDisponiveis.length > 0) {
+                produtosDisponiveis.forEach(p => {
+                    produtoSelect.innerHTML += `<option value="${p.id}">${p.sku} - ${p.nome} (Disp: ${p.quantidade})</option>`;
+                });
+            } else {
+                produtoSelect.innerHTML = '<option value="">Nenhum produto disponível neste CD</option>';
+            }
+        } catch (error) { 
+            console.error('Erro ao carregar produtos:', error);
+            produtoSelect.innerHTML = '<option value="">Erro ao carregar produtos</option>';
+        }
     });
 
     document.getElementById('add-produto-to-carga').addEventListener('click', () => {
-        // ... (código existente sem alteração)
         const produtoId = document.getElementById('produto-select').value;
         const quantidade = parseInt(document.getElementById('produto-qty-input').value);
         const produtoSelecionado = produtosDisponiveis.find(p => p.id == produtoId);
@@ -108,7 +114,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function renderCargaItems() {
-        // ... (código existente sem alteração)
         const tbody = document.getElementById('carga-items-tbody');
         tbody.innerHTML = '';
         itensCarga.forEach((item, index) => {
@@ -123,13 +128,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         document.querySelectorAll('.remove-item').forEach(btn => {
             btn.addEventListener('click', e => {
-                itensCarga.splice(e.currentTarget.dataset.index, 1);
+                const index = e.currentTarget.dataset.index;
+                itensCarga.splice(index, 1);
                 renderCargaItems();
             });
         });
     }
 
-    // MELHORIA: Lógica de submit para lidar com upload de arquivo
     addCargaForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         const cargaData = {
@@ -151,7 +156,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         showLoading();
         try {
-            // Passo 1: Criar a carga com os dados JSON
             const response = await fetch(`${API_URL}/cargas`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -165,17 +169,15 @@ document.addEventListener('DOMContentLoaded', function () {
             
             showToast('Carga criada com sucesso!', 'success');
 
-            // Passo 2: Se houver um arquivo, fazer o upload associado à carga criada
             const fileInput = document.getElementById('documento-input');
             if (fileInput.files.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileInput.files[0]);
-                formData.append('carga_id', result.id); // Associa o arquivo à nova carga
+                formData.append('carga_id', result.id);
 
                 const uploadResponse = await fetch(`${API_URL}/upload`, {
                     method: 'POST',
                     body: formData
-                    // Headers não são definidos, o navegador faz isso para multipart/form-data
                 });
 
                 if (uploadResponse.ok) {

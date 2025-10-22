@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Rota | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .details-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .info-card {
+            background-color: var(--bg-light);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .info-card h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .info-card p {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+        .info-card strong {
+            color: var(--text-primary);
+        }
+        #map-container {
+            height: 500px;
+            width: 100%;
+            border-radius: 12px;
+        }
+        .product-list-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .product-list-table th, .product-list-table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1 id="main-title">Carregando Detalhes da Rota...</h1>
+            <a href="/pedidos.html" class="btn-secondary"><i class="fa-solid fa-arrow-left"></i> Voltar para Pedidos</a>
+        </header>
+
+        <div class="details-grid">
+            <div class="card card-full" style="grid-column: 1 / -1;">
+                <h2>Mapa da Rota</h2>
+                <div id="map-container" class="map-placeholder"></div>
+            </div>
+
+            <div class="info-card">
+                <h3><i class="fa-solid fa-boxes-packing"></i> Detalhes da Carga</h3>
+                <p><strong>Status:</strong> <span id="carga-status"></span></p>
+                <p><strong>Origem:</strong> <span id="carga-origem"></span></p>
+                <p><strong>Destino:</strong> <span id="carga-destino"></span></p>
+                <p><strong>Data de Criação:</strong> <span id="carga-data"></span></p>
+                <p><strong>Prazo de Entrega:</strong> <span id="carga-prazo"></span></p>
+                
+                <h4>Produtos na Carga</h4>
+                <table class="product-list-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Nome</th>
+                            <th>Qtd.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-list-body"></tbody>
+                </table>
+            </div>
+
+            <div class="info-card">
+                <h3><i class="fa-solid fa-user-tie"></i> Informações do Motorista</h3>
+                <p><strong>Nome:</strong> <span id="motorista-nome"></span></p>
+                <p><strong>CNH:</strong> <span id="motorista-cnh"></span></p>
+                <p><strong>Telefone:</strong> <span id="motorista-telefone"></span></p>
+
+                <h3 style="margin-top: 20px;"><i class="fa-solid fa-truck"></i> Informações do Veículo</h3>
+                <p><strong>Placa:</strong> <span id="veiculo-placa"></span></p>
+                <p><strong>Modelo:</strong> <span id="veiculo-modelo"></span></p>
+                <p><strong>Tipo:</strong> <span id="veiculo-tipo"></span></p>
+            </div>
+        </div>
+    </main>
+
+    <div id="loading-overlay" style="display: none;"><div class="spinner"></div></div>
+    <div id="notification-container"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/detalhes_rota.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motoristas | Logix PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Gestão de Motoristas</h1>
+            <div id="current-time" class="current-time"></div>
+        </header>
+
+        <div class="card card-full">
+            <div class="page-header">
+                <h2>Motoristas Cadastrados</h2>
+                <button id="add-motorista-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Novo Motorista</button>
+            </div>
+            
+            <div class="data-table-container">
+                <table id="data-table-motoristas" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Nome Completo</th>
+                            <th>Usuário de Login</th>
+                            <th>CNH</th>
+                            <th>Telefone</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="motorista-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <h2 id="modal-title">Adicionar Novo Motorista</h2>
+            <form id="motorista-form">
+                <input type="hidden" id="motorista-id">
+                <div class="form-group">
+                    <label for="nome-completo-input">Nome Completo</label>
+                    <input type="text" id="nome-completo-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="cnh-input">Nº da CNH</label>
+                    <input type="text" id="cnh-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="telefone-input">Telefone</label>
+                    <input type="text" id="telefone-input" placeholder="(XX) XXXXX-XXXX">
+                </div>
+                <hr style="border-color: var(--border-color); margin: 20px 0;">
+                <div class="form-group">
+                    <label for="username-input">Usuário de Login</label>
+                    <input type="text" id="username-input" required>
+                </div>
+                <div class="form-group" id="password-group">
+                    <label for="password-input">Senha</label>
+                    <input type="password" id="password-input" placeholder="Deixe em branco para usar padrão ('12345')">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Salvar</button>
+                    <button type="button" id="cancel-modal-btn" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="loading-overlay" style="display: none;"><div class="spinner"></div></div>
+    <div id="notification-container"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/main.js"></script>
+    <script src="js/motoristas.js"></script>
+</body>
+</html>

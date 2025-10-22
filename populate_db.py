@@ -1,7 +1,7 @@
 import random
 from faker import Faker
 from datetime import datetime, timedelta
-from app import app, db, CentroDistribuicao, Produto, Rota, User, Configuracao, Veiculo, Manutencao, MovimentacaoEstoque, Carga, CargaProduto, Alerta
+from app import app, db, CentroDistribuicao, Produto, Rota, User, Configuracao, Veiculo, Manutencao, MovimentacaoEstoque, Carga, CargaProduto, Alerta, Motorista
 
 # --- CONFIGURAÇÃO ---
 NUM_PRODUTOS = 50
@@ -35,21 +35,38 @@ with app.app_context():
     db.drop_all()
     db.create_all()
 
-    print(f"1. Criando {NUM_MOTORISTAS + 1} usuários (admin e motoristas)...")
+    print(f"1. Criando usuários e motoristas...")
+    # Criar Admin
     admin_user = User(username='admin', role='admin')
     admin_user.set_password('admin')
     db.session.add(admin_user)
 
+    # Criar Motoristas
     motoristas_db = []
     for i in range(NUM_MOTORISTAS):
+        # Cria o User associado
         motorista_user = User(username=f'motorista{i+1}', role='motorista')
         motorista_user.set_password('12345')
-        motoristas_db.append(motorista_user)
         db.session.add(motorista_user)
+        db.session.flush()
+
+        # Cria a entidade Motorista
+        motorista_details = Motorista(
+            nome_completo=fake.name(),
+            cnh=fake.unique.numerify(text='###########'),
+            telefone=fake.phone_number(),
+            user_id=motorista_user.id
+        )
+        motoristas_db.append(motorista_details)
+        db.session.add(motorista_details)
     db.session.commit()
     
     print("2. Criando configurações de custo...")
-    db.session.add_all([Configuracao(chave='CUSTO_KM_VEICULO_GRANDE', valor=4.50), Configuracao(chave='CUSTO_KM_VEICULO_PEQUENO', valor=6.00)])
+    db.session.add_all([
+        Configuracao(chave='CUSTO_KM_VEICULO_GRANDE', valor=6.00),
+        Configuracao(chave='CUSTO_KM_VEICULO_MEDIO', valor=4.00),
+        Configuracao(chave='CUSTO_KM_VEICULO_PEQUENO', valor=2.50)
+    ])
     db.session.commit()
 
     print(f"3. Criando {len(CENTROS)} centros logísticos...")
@@ -64,7 +81,7 @@ with app.app_context():
         quantidade_inicial = random.randint(50, 200)
         produto = Produto(
             sku=f"{sku_prefix}{random.randint(1000, 9999)}", nome=f"{nome_base} Modelo {chr(65 + i % 10)}",
-            quantidade=quantidade_inicial, centro=random.choice(cds_db)
+            quantidade=quantidade_inicial, cd_id=random.choice(cds_db).id
         )
         db.session.add(produto)
         db.session.flush()
@@ -93,8 +110,8 @@ with app.app_context():
     cargas_db = []
     for _ in range(NUM_CARGAS_E_ROTAS):
         origem, destino = random.sample(cds_db, 2)
-        prazo_aleatorio = datetime.utcnow() + timedelta(days=random.randint(2, 10))
-        carga = Carga(origem=origem, destino=destino, status='Pendente', prazo_entrega=prazo_aleatorio)
+        prazo_aleatorio = datetime.now() + timedelta(days=random.randint(2, 10))
+        carga = Carga(origem_id=origem.id, destino_id=destino.id, status='Pendente', prazo_entrega=prazo_aleatorio)
         db.session.add(carga)
         db.session.flush()
         
@@ -106,7 +123,7 @@ with app.app_context():
             qtd = random.randint(1, 5)
             
             if produto_para_carga.quantidade >= qtd:
-                cp = CargaProduto(carga=carga, produto=produto_para_carga, quantidade=qtd)
+                cp = CargaProduto(carga_id=carga.id, produto_id=produto_para_carga.id, quantidade=qtd)
                 quantidade_anterior = produto_para_carga.quantidade
                 produto_para_carga.quantidade -= qtd
                 quantidade_nova = produto_para_carga.quantidade
@@ -127,13 +144,18 @@ with app.app_context():
     
     for carga in cargas_pendentes:
         if not carga.produtos: continue
-        if not veiculos_disponiveis: break
+        if not veiculos_disponiveis or not motoristas_db: break
 
         veiculo = veiculos_disponiveis.pop(0)
         motorista = random.choice(motoristas_db)
+        
+        # CORREÇÃO APLICADA AQUI
         rota = Rota(
-            motorista_nome=motorista.username, motorista_user_id=motorista.id,
-            status="Em Trânsito", veiculo=veiculo, carga=carga
+            motorista_id=motorista.id,
+            status="Em Trânsito", 
+            veiculo_id=veiculo.id, 
+            carga_id=carga.id,
+            distancia_km=random.uniform(100.0, 1000.0) # Adiciona distância simulada
         )
         carga.status = "Em Trânsito"
         veiculo.status = "Em Rota"
@@ -142,24 +164,23 @@ with app.app_context():
     db.session.commit()
     print(f"{rotas_criadas} rotas criadas.")
 
-    # Simula algumas rotas como já entregues para alimentar o KPI OTIF
     rotas_para_finalizar = Rota.query.filter_by(status='Em Trânsito').limit(int(rotas_criadas / 2)).all()
     print(f"Simulando {len(rotas_para_finalizar)} entregas concluídas...")
     for i, rota in enumerate(rotas_para_finalizar):
         rota.status = "Entregue"
         rota.carga.status = "Entregue"
         rota.veiculo.status = "Disponível"
-        if i % 2 == 0: # Simula entrega atrasada
+        if i % 2 == 0: 
             rota.data_entrega = rota.carga.prazo_entrega + timedelta(days=1)
-        else: # Simula entrega no prazo
+        else: 
             rota.data_entrega = rota.carga.prazo_entrega - timedelta(days=1)
     db.session.commit()
 
     print(f"8. Criando {NUM_MANUTENCOES} registros de manutenção...")
     for _ in range(NUM_MANUTENCOES):
         manutencao = Manutencao(
-            veiculo=random.choice(veiculos_db),
-            data=datetime.utcnow() - timedelta(days=random.randint(5, 365)),
+            veiculo_id=random.choice(veiculos_db).id,
+            data=datetime.now() - timedelta(days=random.randint(5, 365)),
             descricao=random.choice(["Troca de óleo e filtros", "Revisão de freios", "Alinhamento"]),
             custo=round(random.uniform(300.0, 2500.0), 2)
         )

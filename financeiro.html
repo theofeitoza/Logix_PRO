@@ -16,6 +16,7 @@
             <h1>Dashboard Financeiro</h1>
             <div id="current-time" class="current-time"></div>
         </header>
+        
         <div class="dashboard-grid">
             <div class="card kpi-card">
                 <div class="icon red"><i class="fa-solid fa-screwdriver-wrench"></i></div>
@@ -28,7 +29,7 @@
                 <div class="icon yellow"><i class="fa-solid fa-gas-pump"></i></div>
                 <div class="text">
                     <div class="value" id="custo-frete">R$ 0,00</div>
-                    <div class="label">Custo Estimado (Fretes Concluídos)</div>
+                    <div class="label">Custo Total (Fretes Concluídos)</div>
                 </div>
             </div>
             <div class="card kpi-card">
@@ -39,13 +40,35 @@
                 </div>
             </div>
         </div>
+
+        <div class="dashboard-grid" style="margin-top: 20px;">
+            <div class="card card-full">
+                <h2>Evolução de Custos Mensais (Últimos 12 Meses)</h2>
+                <div class="chart-loader"><div class="spinner"></div></div>
+                <canvas id="custosMensaisChart" style="display: none;"></canvas>
+            </div>
+            <div class="card">
+                <h2>Top 5 Veículos por Custo de Manutenção</h2>
+                <div class="chart-loader"><div class="spinner"></div></div>
+                <canvas id="rankingVeiculosChart" style="display: none;"></canvas>
+            </div>
+            <div class="card">
+                <h2>Métricas Adicionais</h2>
+                <div class="kpi-card" style="margin-top: 20px;">
+                    <div class="icon green"><i class="fa-solid fa-route"></i></div>
+                    <div class="text">
+                        <div class="value" id="custo-medio-rota">R$ 0,00</div>
+                        <div class="label">Custo Médio por Rota Concluída</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <div id="loading-overlay" style="display: none;">
-        <div class="spinner"></div>
-    </div>
+    <div id="loading-overlay" style="display: none;"><div class="spinner"></div></div>
     <div id="notification-container"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/main.js"></script>
     <script src="js/financeiro.js"></script>
 </body>

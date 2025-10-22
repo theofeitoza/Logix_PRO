@@ -36,7 +36,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     window.location.href = '/login.html';
                 }
             } else {
-                // Só constrói o sidebar se não for a página do motorista
                 if (sidebarContainer) {
                     buildSidebar();
                 }
@@ -53,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { href: 'transporte.html', icon: 'fa-truck', text: 'Transporte' },
             { href: 'estoque.html', icon: 'fa-warehouse', text: 'Estoque' },
             { href: 'frota.html', icon: 'fa-car-side', text: 'Frota' },
+            { href: 'motoristas.html', icon: 'fa-id-card', text: 'Motoristas' }, // <-- NOVO ITEM AQUI
             { href: 'relatorios.html', icon: 'fa-chart-pie', text: 'Relatórios' },
             { href: 'configuracoes.html', icon: 'fa-gear', text: 'Configurações' }
         ];
