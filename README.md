@@ -17,18 +17,19 @@
 </div>
 
 <br>
-<hr>
+
+---
 
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots](#-telas-do-sistema)
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
   - [Usage](#usage)
-  - [Testing](#testing)
 
-<hr>
+---
 
 ## Overview
 
@@ -38,14 +39,50 @@
 
 This project centralizes operational control, enabling efficient and transparent management of logistics. The core features include:
 
-- 🚚 **Fleet & Driver Management:** Control vehicles, assign drivers, and monitor fleet status in real-time.
-- 📈 **Interactive Dashboard:** Aggregate key performance indicators (KPIs) and operational metrics for quick insights.
-- 📦 **Order & Cargo Tracking:** Manage customer orders and track cargo from origin to destination.
-- 🗺️ **Route & Transport Logistics:** Plan and visualize routes to optimize delivery times and resource allocation.
-- 💰 **Financial Oversight:** Monitor costs, revenues, and generate financial reports to ensure profitability.
-- 📄 **Reporting & Analytics:** Generate detailed reports on all aspects of the operation for documentation and strategic analysis.
+-   🚚 **Fleet & Driver Management:** Control vehicles, assign drivers, and monitor fleet status in real-time.
+-   📈 **Interactive Dashboard:** Aggregate key performance indicators (KPIs) and operational metrics for quick insights.
+-   📦 **Order & Cargo Tracking:** Manage customer orders and track cargo from origin to destination.
+-   🗺️ **Route & Transport Logistics:** Plan and visualize routes to optimize delivery times and resource allocation.
+-   💰 **Financial Oversight:** Monitor costs, revenues, and generate financial reports to ensure profitability.
+-   📄 **Reporting & Analytics:** Generate detailed reports on all aspects of the operation for documentation and strategic analysis.
 
-<hr>
+---
+
+## 🖼️ Telas do Sistema
+Uma prévia das principais funcionalidades da plataforma Logix_PRO.
+
+#### **Dashboards e Análises**
+<p align="center">
+  <img src="dashboard.JPG" alt="Dashboard Principal" width="48%">
+  <img src="kpis.JPG" alt="Análise de KPIs" width="48%">
+</p>
+
+#### **Gestão Operacional**
+<p align="center">
+  <img src="frota.JPG" alt="Gestão de Frota" width="48%">
+  <img src="motoristas.JPG" alt="Cadastro de Motoristas" width="48%">
+</p>
+<p align="center">
+  <img src="cargas.JPG" alt="Gerenciamento de Cargas" width="48%">
+  <img src="pedidos.JPG" alt="Gerenciamento de Pedidos" width="48%">
+</p>
+
+#### **Logística e Relatórios**
+<p align="center">
+  <img src="rotas.JPG" alt="Planejamento de Rotas" width="48%">
+  <img src="transporte.JPG" alt="Controle de Transporte" width="48%">
+</p>
+<p align="center">
+  <img src="relatorio.JPG" alt="Geração de Relatórios" width="70%">
+</p>
+
+#### **Módulos Adicionais**
+<p align="center">
+  <img src="financeiro.JPG" alt="Painel Financeiro" width="48%">
+  <img src="estoque.JPG" alt="Controle de Estoque" width="48%">
+</p>
+
+---
 
 ## Getting Started
 
@@ -53,8 +90,8 @@ This project centralizes operational control, enabling efficient and transparent
 
 This project requires the following to be installed on your system:
 
-- **Programming Language:** Python 3.x
-- **Package Manager:** pip
+-   **Programming Language:** Python 3.x
+-   **Package Manager:** pip
 
 ### Installation
 
