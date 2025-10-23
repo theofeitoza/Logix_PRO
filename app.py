@@ -143,6 +143,8 @@ class Alerta(db.Model):
     data_criacao = db.Column(db.DateTime, default=datetime.utcnow)
     resolvido = db.Column(db.Boolean, default=False)
     entidade_id = db.Column(db.Integer)
+    entidade_ref = db.Column(db.String(50), nullable=True)
+    entidade_placa = db.Column(db.String(20), nullable=True)
 
 # --- SCHEMAS ---
 class UserSchema(ma.SQLAlchemyAutoSchema):
@@ -187,15 +189,15 @@ class AlertaSchema(ma.SQLAlchemyAutoSchema):
     class Meta: model = Alerta
 
 # Instâncias
-user_schema = UserSchema(); users_schema = UserSchema(many=True)
-motorista_schema = MotoristaSchema(); motoristas_schema = MotoristaSchema(many=True)
-produto_schema = ProdutoSchema(); produtos_schema = ProdutoSchema(many=True)
-carga_schema = CargaSchema(); cargas_schema = CargaSchema(many=True)
-rota_schema = RotaSchema(); rotas_schema = RotaSchema(many=True)
-alerta_schema = AlertaSchema(); alertas_schema = AlertaSchema(many=True)
-veiculo_schema = VeiculoSchema(); veiculos_schema = VeiculoSchema(many=True)
-manutencao_schema = ManutencaoSchema(); manutencoes_schema = ManutencaoSchema(many=True)
-documento_schema = DocumentoSchema(); documentos_schema = DocumentoSchema(many=True)
+user_schema, users_schema = UserSchema(), UserSchema(many=True)
+motorista_schema, motoristas_schema = MotoristaSchema(), MotoristaSchema(many=True)
+produto_schema, produtos_schema = ProdutoSchema(), ProdutoSchema(many=True)
+carga_schema, cargas_schema = CargaSchema(), CargaSchema(many=True)
+rota_schema, rotas_schema = RotaSchema(), RotaSchema(many=True)
+alerta_schema, alertas_schema = AlertaSchema(), AlertaSchema(many=True)
+veiculo_schema, veiculos_schema = VeiculoSchema(), VeiculoSchema(many=True)
+manutencao_schema, manutencoes_schema = ManutencaoSchema(), ManutencaoSchema(many=True)
+documento_schema, documentos_schema = DocumentoSchema(), DocumentoSchema(many=True)
 
 # --- FUNÇÕES AUXILIARES E DECORATORS ---
 @login_manager.user_loader
@@ -203,13 +205,12 @@ def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 def role_required(role_names):
-    if not isinstance(role_names, list):
-        role_names = [role_names]
+    if not isinstance(role_names, list): role_names = [role_names]
     def decorator(f):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if not current_user.is_authenticated or current_user.role not in role_names:
-                return jsonify({"message": "Acesso não autorizado para esta função."}), 403
+                return jsonify({"message": "Acesso não autorizado."}), 403
             return f(*args, **kwargs)
         return decorated_function
     return decorator
@@ -220,15 +221,13 @@ def login():
     data = request.get_json()
     user = User.query.filter_by(username=data.get('username')).first()
     if user and user.check_password(data.get('password')):
-        login_user(user)
-        return jsonify({"message": "Login bem-sucedido!", "user": {"username": user.username, "role": user.role}})
+        login_user(user); return jsonify({"message": "Login bem-sucedido!", "user": {"username": user.username, "role": user.role}})
     return jsonify({"message": "Usuário ou senha inválidos."}), 401
 
 @app.route('/logout', methods=['POST'])
 @login_required
 def logout():
-    logout_user()
-    return jsonify({"message": "Logout bem-sucedido!"})
+    logout_user(); return jsonify({"message": "Logout bem-sucedido!"})
 
 @app.route('/check_auth')
 def check_auth():
@@ -239,10 +238,9 @@ def check_auth():
 @login_required
 @role_required('admin')
 def get_users():
-    users = User.query.all()
-    return jsonify(users_schema.dump(users))
+    return jsonify(users_schema.dump(User.query.all()))
 
-# --- ROTA DE GESTÃO DE MOTORISTAS ---
+# --- ROTAS DE GESTÃO DE MOTORISTAS ---
 @app.route('/api/motoristas', methods=['GET', 'POST'])
 @login_required
 @role_required('admin')
@@ -250,27 +248,17 @@ def gerenciar_motoristas():
     if request.method == 'POST':
         data = request.get_json()
         try:
-            if User.query.filter_by(username=data.get('username')).first():
-                return jsonify({'message': 'Este nome de usuário já está em uso.'}), 409
-            if Motorista.query.filter_by(cnh=data.get('cnh')).first():
-                return jsonify({'message': 'Esta CNH já está cadastrada.'}), 409
-            new_user = User(username=data.get('username'), role='motorista')
-            new_user.set_password(data.get('password', '12345'))
-            db.session.add(new_user)
-            db.session.flush()
-            new_motorista = Motorista(
-                nome_completo=data.get('nome_completo'), cnh=data.get('cnh'),
-                telefone=data.get('telefone'), user_id=new_user.id
-            )
-            db.session.add(new_motorista)
-            db.session.commit()
+            if User.query.filter_by(username=data.get('username')).first(): return jsonify({'message': 'Este nome de usuário já está em uso.'}), 409
+            if Motorista.query.filter_by(cnh=data.get('cnh')).first(): return jsonify({'message': 'Esta CNH já está cadastrada.'}), 409
+            new_user = User(username=data.get('username'), role='motorista'); new_user.set_password(data.get('password', '12345'))
+            db.session.add(new_user); db.session.flush()
+            new_motorista = Motorista(nome_completo=data.get('nome_completo'), cnh=data.get('cnh'), telefone=data.get('telefone'), user_id=new_user.id)
+            db.session.add(new_motorista); db.session.commit()
             return jsonify(motorista_schema.dump(new_motorista)), 201
         except Exception as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 500
-    else: # GET
-        motoristas = Motorista.query.options(joinedload(Motorista.user)).all()
-        return jsonify(motoristas_schema.dump(motoristas))
+            db.session.rollback(); return jsonify({"error": str(e)}), 500
+    else:
+        return jsonify(motoristas_schema.dump(Motorista.query.options(joinedload(Motorista.user)).all()))
 
 @app.route('/api/motoristas/<int:id>', methods=['PUT', 'DELETE'])
 @login_required
@@ -287,8 +275,7 @@ def gerenciar_motorista_id(id):
             db.session.commit()
             return jsonify(motorista_schema.dump(motorista))
         except Exception as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 500
+            db.session.rollback(); return jsonify({"error": str(e)}), 500
     elif request.method == 'DELETE':
         try:
             user_to_delete = motorista.user
@@ -297,8 +284,7 @@ def gerenciar_motorista_id(id):
             db.session.commit()
             return jsonify({"message": "Motorista deletado com sucesso."})
         except Exception as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 500
+            db.session.rollback(); return jsonify({"error": str(e)}), 500
 
 # --- ROTAS DE API: ESTOQUE ---
 @app.route('/api/estoque', methods=['GET', 'POST'])
@@ -311,23 +297,15 @@ def gerenciar_estoque():
             if Produto.query.filter_by(sku=data.get('sku')).first():
                 return jsonify({"message": f"SKU '{data.get('sku')}' já existe."}), 409
             novo_produto = produto_schema.load(data)
-            db.session.add(novo_produto)
-            db.session.flush()
-            movimentacao = MovimentacaoEstoque(
-                produto_id=novo_produto.id, tipo='Entrada Inicial', quantidade_alterada=novo_produto.quantidade,
-                quantidade_anterior=0, quantidade_nova=novo_produto.quantidade,
-                usuario_responsavel=current_user.username, referencia='Criação de produto'
-            )
-            db.session.add(movimentacao)
-            db.session.commit()
+            db.session.add(novo_produto); db.session.flush()
+            movimentacao = MovimentacaoEstoque(produto_id=novo_produto.id, tipo='Entrada Inicial', quantidade_alterada=novo_produto.quantidade, quantidade_anterior=0, quantidade_nova=novo_produto.quantidade, usuario_responsavel=current_user.username, referencia='Criação de produto')
+            db.session.add(movimentacao); db.session.commit()
             return jsonify(produto_schema.dump(novo_produto)), 201
         except ValidationError as err: return jsonify(err.messages), 400
         except Exception as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 500
+            db.session.rollback(); return jsonify({"error": str(e)}), 500
     else: # GET
-        produtos = Produto.query.options(joinedload(Produto.centro)).all()
-        return jsonify(produtos_schema.dump(produtos))
+        return jsonify(produtos_schema.dump(Produto.query.options(joinedload(Produto.centro)).all()))
 
 @app.route('/api/estoque/<int:id>', methods=['PUT'])
 @login_required
@@ -342,18 +320,12 @@ def atualizar_estoque(id):
         if nova_quantidade < 0: raise ValueError
         quantidade_anterior = produto.quantidade
         produto.quantidade = nova_quantidade
-        movimentacao = MovimentacaoEstoque(
-            produto_id=produto.id, tipo='Ajuste Manual', quantidade_alterada=nova_quantidade - quantidade_anterior,
-            quantidade_anterior=quantidade_anterior, quantidade_nova=nova_quantidade,
-            usuario_responsavel=current_user.username, referencia='Atualização via interface'
-        )
-        db.session.add(movimentacao)
-        db.session.commit()
+        movimentacao = MovimentacaoEstoque(produto_id=produto.id, tipo='Ajuste Manual', quantidade_alterada=nova_quantidade - quantidade_anterior, quantidade_anterior=quantidade_anterior, quantidade_nova=nova_quantidade, usuario_responsavel=current_user.username, referencia='Atualização via interface')
+        db.session.add(movimentacao); db.session.commit()
         return jsonify(produto_schema.dump(produto))
     except (ValueError, TypeError): return jsonify({"message": "Quantidade inválida."}), 400
     except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": str(e)}), 500
+        db.session.rollback(); return jsonify({"error": str(e)}), 500
 
 @app.route('/api/estoque/<int:id>/movimentacoes', methods=['GET'])
 @login_required
@@ -378,19 +350,14 @@ def gerenciar_cargas():
                 raise ValidationError("Origem e destino não podem ser iguais.")
             prazo = datetime.strptime(data.get('prazo_entrega'), '%Y-%m-%d') if data.get('prazo_entrega') else None
             nova_carga = Carga(origem_id=data['origem_id'], destino_id=data['destino_id'], prazo_entrega=prazo)
-            db.session.add(nova_carga)
-            db.session.flush()
+            db.session.add(nova_carga); db.session.flush()
             for item in data['produtos']:
                 produto = db.session.get(Produto, item['produto_id'])
                 if not produto or produto.quantidade < item['quantidade']:
                     db.session.rollback(); return jsonify({"message": f"Estoque insuficiente para {produto.sku if produto else 'desconhecido'}"}), 400
                 quantidade_anterior = produto.quantidade
                 produto.quantidade -= item['quantidade']
-                movimentacao = MovimentacaoEstoque(
-                    produto_id=produto.id, tipo='Saída por Transferência', quantidade_alterada=-item['quantidade'],
-                    quantidade_anterior=quantidade_anterior, quantidade_nova=produto.quantidade,
-                    usuario_responsavel=current_user.username, referencia=f"Carga #{nova_carga.id}"
-                )
+                movimentacao = MovimentacaoEstoque(produto_id=produto.id, tipo='Saída por Transferência', quantidade_alterada=-item['quantidade'], quantidade_anterior=quantidade_anterior, quantidade_nova=produto.quantidade, usuario_responsavel=current_user.username, referencia=f"Carga #{nova_carga.id}")
                 db.session.add(movimentacao)
                 db.session.add(CargaProduto(carga=nova_carga, produto_id=produto.id, quantidade=item['quantidade']))
             db.session.commit()
@@ -446,10 +413,8 @@ def gerenciar_rotas():
             if veiculo.status != 'Disponível': return jsonify({"message": "Veículo não está disponível."}), 409
             
             nova_rota = Rota(status="Em Trânsito", veiculo_id=veiculo.id, carga_id=carga.id, motorista_id=motorista.id, distancia_km=distancia_km)
-            carga.status = "Em Trânsito"
-            veiculo.status = "Em Rota"
-            db.session.add(nova_rota)
-            db.session.commit()
+            carga.status = "Em Trânsito"; veiculo.status = "Em Rota"
+            db.session.add(nova_rota); db.session.commit()
             return jsonify(rota_schema.dump(nova_rota)), 201
         except Exception as e:
             db.session.rollback(); return jsonify({"error": str(e)}), 500
@@ -472,9 +437,7 @@ def concluir_rota_motorista(id):
     rota = db.session.get(Rota, id)
     if not rota or not current_user.motorista or rota.motorista_id != current_user.motorista.id:
         return jsonify({"message": "Rota não encontrada ou não pertence a este motorista."}), 404
-    rota.status = "Entregue"
-    rota.carga.status = "Entregue"
-    rota.veiculo.status = "Disponível"
+    rota.status = "Entregue"; rota.carga.status = "Entregue"; rota.veiculo.status = "Disponível"
     rota.data_entrega = datetime.utcnow()
     db.session.commit()
     return jsonify({"message": "Rota concluída com sucesso!"})
@@ -490,8 +453,7 @@ def upload_documento():
     file.save(filepath)
     novo_documento = Documento(filename=filename, filepath=filepath)
     if request.form.get('carga_id'): novo_documento.carga_id = request.form.get('carga_id')
-    db.session.add(novo_documento)
-    db.session.commit()
+    db.session.add(novo_documento); db.session.commit()
     return jsonify(documento_schema.dump(novo_documento)), 201
 
 @app.route('/uploads/<path:filename>')
@@ -506,22 +468,24 @@ def get_alertas():
     try:
         now = datetime.utcnow()
         Alerta.query.filter(Alerta.resolvido == True, Alerta.data_criacao < now - timedelta(days=7)).delete()
+        
         produtos_baixos = Produto.query.filter(Produto.quantidade > 0, Produto.quantidade < 20).all()
         for p in produtos_baixos:
             if not Alerta.query.filter_by(tipo='Estoque Baixo', entidade_id=p.id, resolvido=False).first():
-                db.session.add(Alerta(tipo='Estoque Baixo', mensagem=f"Estoque baixo para {p.sku} ({p.nome}). Restam: {p.quantidade}", entidade_id=p.id))
+                db.session.add(Alerta(tipo='Estoque Baixo', entidade_id=p.id, entidade_ref='produto', mensagem=f"Estoque baixo para {p.sku} ({p.nome}). Restam: {p.quantidade}"))
+
         veiculos = Veiculo.query.all()
         for v in veiculos:
             ultima_manutencao = Manutencao.query.filter_by(veiculo_id=v.id).order_by(Manutencao.data.desc()).first()
             if ultima_manutencao and (now - ultima_manutencao.data).days > 60:
                 if not Alerta.query.filter_by(tipo='Manutenção Preventiva', entidade_id=v.id, resolvido=False).first():
-                    db.session.add(Alerta(tipo='Manutenção Preventiva', mensagem=f"Manutenção recomendada para o veículo {v.placa} ({v.modelo}).", entidade_id=v.id))
+                    db.session.add(Alerta(tipo='Manutenção Preventiva', entidade_id=v.id, entidade_ref='veiculo', entidade_placa=v.placa, mensagem=f"Manutenção recomendada para o veículo {v.placa} ({v.modelo})."))
+        
         db.session.commit()
         alertas = Alerta.query.filter_by(resolvido=False).order_by(Alerta.data_criacao.desc()).all()
         return jsonify(alertas_schema.dump(alertas))
     except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": str(e)}), 500
+        db.session.rollback(); return jsonify({"error": str(e)}), 500
 
 @app.route('/api/alertas/<int:id>/resolver', methods=['POST'])
 @login_required
@@ -529,8 +493,7 @@ def get_alertas():
 def resolver_alerta(id):
     alerta = db.session.get(Alerta, id)
     if not alerta: return jsonify({"message": "Alerta não encontrado."}), 404
-    alerta.resolvido = True
-    db.session.commit()
+    alerta.resolvido = True; db.session.commit()
     return jsonify({"message": "Alerta resolvido."})
 
 @app.route('/api/frota', methods=['GET', 'POST'])
@@ -540,16 +503,13 @@ def gerenciar_frota():
     if request.method == 'POST':
         data = request.get_json()
         try:
-            if Veiculo.query.filter_by(placa=data['placa']).first():
-                return jsonify({"message": f"A placa '{data['placa']}' já está cadastrada."}), 409
+            if Veiculo.query.filter_by(placa=data['placa']).first(): return jsonify({"message": f"A placa '{data['placa']}' já está cadastrada."}), 409
             novo_veiculo = veiculo_schema.load(data)
-            db.session.add(novo_veiculo)
-            db.session.commit()
+            db.session.add(novo_veiculo); db.session.commit()
             return jsonify(veiculo_schema.dump(novo_veiculo)), 201
         except ValidationError as err: return jsonify(err.messages), 400
         except Exception as e:
-            db.session.rollback()
-            return jsonify({'message': str(e)}), 400
+            db.session.rollback(); return jsonify({'message': str(e)}), 400
     
     if 'draw' in request.args:
         params = request.args
@@ -557,14 +517,12 @@ def gerenciar_frota():
         search_value = params.get('search[value]', '').strip()
         query = Veiculo.query
         total_records = query.count()
-        if search_value:
-            query = query.filter(db.or_(Veiculo.placa.ilike(f'%{search_value}%'), Veiculo.modelo.ilike(f'%{search_value}%')))
+        if search_value: query = query.filter(db.or_(Veiculo.placa.ilike(f'%{search_value}%'), Veiculo.modelo.ilike(f'%{search_value}%')))
         filtered_records = query.count()
         veiculos = query.offset(start).limit(length).all()
         return jsonify({"draw": draw, "recordsTotal": total_records, "recordsFiltered": filtered_records, "data": veiculos_schema.dump(veiculos)})
     else:
-        veiculos = Veiculo.query.all()
-        return jsonify(veiculos_schema.dump(veiculos))
+        return jsonify(veiculos_schema.dump(Veiculo.query.all()))
 
 @app.route('/api/frota/<int:id>/manutencoes', methods=['GET', 'POST'])
 @login_required
@@ -575,12 +533,11 @@ def gerenciar_manutencoes(id):
     if request.method == 'POST':
         data = request.get_json()
         try:
-            nova_manutencao = manutencao_schema.load(data)
-            nova_manutencao.veiculo_id = id
+            nova_manutencao = Manutencao(veiculo_id=id, **data)
             db.session.add(nova_manutencao)
             db.session.commit()
             return jsonify(manutencao_schema.dump(nova_manutencao)), 201
-        except (ValidationError, Exception) as e:
+        except Exception as e:
             db.session.rollback()
             return jsonify({"error": str(e)}), 400
     else: # GET
@@ -598,15 +555,12 @@ def gerenciar_cds():
             if CentroDistribuicao.query.filter_by(nome=novo_cd_data.get('nome')).first():
                 return jsonify({'message': f"O nome '{novo_cd_data.get('nome')}' já está em uso."}), 409
             novo_cd = CentroDistribuicao(**novo_cd_data)
-            db.session.add(novo_cd)
-            db.session.commit()
+            db.session.add(novo_cd); db.session.commit()
             return jsonify(CentroDistribuicaoSchema().dump(novo_cd)), 201
         except (ValidationError, Exception) as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 400
+            db.session.rollback(); return jsonify({"error": str(e)}), 400
     else: # GET
-        cds = CentroDistribuicao.query.all()
-        return jsonify(CentroDistribuicaoSchema(many=True).dump(cds))
+        return jsonify(CentroDistribuicaoSchema(many=True).dump(CentroDistribuicao.query.all()))
     
 @app.route('/api/configuracoes', methods=['GET', 'POST'])
 @login_required
@@ -620,8 +574,7 @@ def gerenciar_configuracoes():
         db.session.commit()
         return jsonify({"message": "Configurações salvas!"})
     else: # GET
-        configs = Configuracao.query.all()
-        return jsonify([{'chave': c.chave, 'valor': c.valor} for c in configs])
+        return jsonify([{'chave': c.chave, 'valor': c.valor} for c in Configuracao.query.all()])
 
 # --- ROTAS DE KPIS E FINANCEIRO ---
 @app.route('/api/analises/kpis', methods=['GET'])
@@ -636,8 +589,7 @@ def get_kpis_analises():
         baixo_estoque = db.session.query(Produto.nome, Produto.quantidade).filter(Produto.quantidade > 0, Produto.quantidade < 20).order_by(Produto.quantidade.asc()).limit(5).all()
         
         return jsonify({
-            "pedidos_por_status": dict(status_counts), 
-            "produtos_por_cd": dict(produtos_counts),
+            "pedidos_por_status": dict(status_counts), "produtos_por_cd": dict(produtos_counts),
             "pedidos_ultimos_30_dias": {str(date): count for date, count in ultimos_pedidos},
             "baixo_estoque": dict(baixo_estoque)
         })
@@ -657,8 +609,7 @@ def get_kpis_avancados():
         otif = (entregas_no_prazo / total_entregas_com_prazo * 100) if total_entregas_com_prazo > 0 else 0
         
         return jsonify({
-            'ocupacao_frota': dict(status_frota), 
-            'total_veiculos': total_veiculos,
+            'ocupacao_frota': dict(status_frota), 'total_veiculos': total_veiculos,
             'otif': {'percentual': round(otif, 2), 'no_prazo': entregas_no_prazo, 'total': total_entregas_com_prazo}
         })
     except Exception as e:
@@ -692,19 +643,11 @@ def get_relatorio_financeiro():
         for i in range(12, -1, -1):
             target_date = today - timedelta(days=i*30)
             mes_ano = target_date.strftime("%Y-%m")
-            
-            custo_manutencao_mes = db.session.query(func.sum(Manutencao.custo)).filter(
-                extract('year', Manutencao.data) == target_date.year,
-                extract('month', Manutencao.data) == target_date.month
-            ).scalar() or 0
-            
-            if mes_ano not in custos_mensais:
-                custos_mensais[mes_ano] = {'manutencao': 0}
+            custo_manutencao_mes = db.session.query(func.sum(Manutencao.custo)).filter(extract('year', Manutencao.data) == target_date.year, extract('month', Manutencao.data) == target_date.month).scalar() or 0
+            if mes_ano not in custos_mensais: custos_mensais[mes_ano] = {'manutencao': 0}
             custos_mensais[mes_ano]['manutencao'] += round(custo_manutencao_mes, 2)
 
-        ranking_veiculos = db.session.query(
-            Veiculo.placa, func.sum(Manutencao.custo).label('total_custo')
-        ).join(Manutencao).group_by(Veiculo.placa).order_by(db.desc('total_custo')).limit(5).all()
+        ranking_veiculos = db.session.query(Veiculo.placa, func.sum(Manutencao.custo).label('total_custo')).join(Manutencao).group_by(Veiculo.placa).order_by(db.desc('total_custo')).limit(5).all()
 
         return jsonify({
             'custo_total_manutencao': round(custo_manutencao_total, 2),
@@ -721,8 +664,7 @@ def get_relatorio_financeiro():
 @login_required
 @role_required('admin')
 def relatorio_giro_estoque():
-    start_date_str = request.args.get('start_date')
-    end_date_str = request.args.get('end_date')
+    start_date_str = request.args.get('start_date'); end_date_str = request.args.get('end_date')
     try:
         query = db.session.query(
             Produto.sku, Produto.nome,

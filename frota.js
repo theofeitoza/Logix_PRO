@@ -2,16 +2,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const API_URL = '/api';
     const modal = document.getElementById('add-vehicle-modal');
     
-    // MELHORIA: DataTable com paginação via servidor (server-side)
     const table = $('#data-table-frota').DataTable({
         "processing": true,
         "serverSide": true,
         "ajax": {
             "url": `${API_URL}/frota`,
             "type": "GET",
-            "error": function (xhr, error, thrown) {
-                showToast('Erro ao carregar dados da frota. Verifique a conexão com o servidor.', 'error');
-            }
+            "error": () => showToast('Erro ao carregar dados da frota.', 'error')
         },
         "columns": [
             { "data": "placa" },
@@ -33,11 +30,18 @@ document.addEventListener('DOMContentLoaded', function () {
         "pageLength": 10
     });
 
-    // A busca agora é tratada pelo servidor, mas mantemos o listener para redesenhar a tabela
-    document.querySelector('.filters input').addEventListener('keyup', function () {
-        table.search(this.value).draw();
-    });
-
+    // MELHORIA: Verifica a URL por uma placa e filtra a tabela
+    const urlParams = new URLSearchParams(window.location.search);
+    const placaFromUrl = urlParams.get('placa');
+    if (placaFromUrl) {
+        // Usa a API do DataTables para pré-filtrar a busca
+        table.search(placaFromUrl).draw();
+        // Atualiza visualmente o campo de busca
+        document.querySelector('.filters input').value = placaFromUrl;
+    }
+    
+    document.querySelector('.filters input').addEventListener('keyup', (e) => table.search(e.target.value).draw());
+    
     document.getElementById('add-vehicle-btn').addEventListener('click', () => modal.style.display = 'flex');
     document.getElementById('cancel-vehicle-modal-btn').addEventListener('click', () => modal.style.display = 'none');
     window.addEventListener('click', (e) => {
@@ -64,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 modal.style.display = 'none';
                 e.target.reset();
                 showToast('Veículo adicionado com sucesso!', 'success');
-                table.ajax.reload(); // Recarrega os dados da tabela
+                table.ajax.reload();
             } else {
                 showToast(`Erro: ${result.message || 'Verifique os dados.'}`, 'error');
             }
@@ -86,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div style="text-align: left;">
                     <button id="add-maintenance-btn" class="swal2-confirm swal2-styled" style="display: inline-block; margin-bottom: 15px;">Adicionar Nova Manutenção</button>
                     <table class="swal-table" style="width: 100%; border-collapse: collapse;">
-                        <thead><tr><th>Data</th><th>Descrição</th><th>Custo (R$)</th></tr></thead>
+                        <thead><tr><th>Data</th><th>Descrição</th><th>Custo</th></tr></thead>
                         <tbody>`;
             
             if (manutencoes.length > 0) {
@@ -94,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     historyHtml += `<tr>
                         <td>${new Date(m.data).toLocaleDateString('pt-BR')}</td>
                         <td>${m.descricao}</td>
-                        <td>${m.custo.toFixed(2)}</td>
+                        <td>R$ ${m.custo.toFixed(2)}</td>
                     </tr>`;
                 });
             } else {
@@ -112,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 background: '#252830', color: '#ffffff',
                 didOpen: () => {
                     document.getElementById('add-maintenance-btn').addEventListener('click', () => {
-                        showAddMaintenanceModal(vehicleId, table);
+                        showAddMaintenanceModal(vehicleId);
                     });
                 }
             });
@@ -123,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    function showAddMaintenanceModal(vehicleId, dataTable) {
+    function showAddMaintenanceModal(vehicleId) {
         Swal.fire({
             title: 'Adicionar Nova Manutenção',
             html: `
@@ -155,7 +159,6 @@ document.addEventListener('DOMContentLoaded', function () {
                      if (response.ok) {
                         showToast('Manutenção registrada com sucesso!', 'success');
                         Swal.close();
-                        // Não precisa recarregar a tabela inteira, apenas fecha o modal.
                     } else {
                         throw new Error('Falha ao salvar');
                     }
